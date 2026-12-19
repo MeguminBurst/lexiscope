@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';worker-src blob:;base-uri 'none';form-action 'none'"
+    />
+    <title>LexiScope · 本地全文检索</title>
+    <style>:root {
+  --ink: #304dc3;
+  --night: #18233c;
+  --sub: #63718a;
+  --edge: #dee4ef;
+  --light: #f3f6fc;
+  font:
+    14px/1.6 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--night);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f6fb;
+  min-height: 100vh;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--edge);
+}
+.wrap {
+  width: min(1190px, 93%);
+  margin: auto;
+}
+.bar,
+.logo,
+.row,
+.heading,
+.searchbox,
+.mode,
+.suggest,
+.meta,
+#terms,
+.term,
+.tabs,
+.scorehead,
+#pagination,
+footer,
+.posthead,
+.primary,
+#numbers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.push {
+  flex: 1;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button,
+select,
+input {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+}
+button {
+  padding: 9px 14px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+  font-weight: 550;
+}
+button:hover {
+  background: #edf0fc;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #627def;
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+small,
+code,
+kbd,
+.calc,
+output,
+pre,
+.formula {
+  font-family: Consolas, 'SFMono-Regular', monospace;
+}
+p {
+  color: var(--sub);
+}
+.bar {
+  height: 77px;
+}
+.logo {
+  font:
+    750 24px/1 Arial,
+    sans-serif;
+  letter-spacing: -1px;
+  gap: 10px;
+}
+.tagline {
+  border-left: 1px solid var(--edge);
+  padding-left: 17px;
+  color: var(--sub);
+  margin-left: 9px;
+}
+#report,
+#template,
+#cancel {
+  border: 1px solid var(--edge);
+  background: #fff;
+}
+#report:hover,
+#template:hover,
+#cancel:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.primary {
+  background: var(--ink);
+  color: white;
+  border: 1px solid transparent;
+  gap: 7px;
+}
+.primary:hover {
+  background: #233ca8;
+}
+.hero {
+  padding: 24px 30px 20px;
+  border-radius: 18px;
+  background: #18285c;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin: 26px 0 23px;
+}
+#waves {
+  position: absolute;
+  right: -23px;
+  top: -8px;
+  width: 49%;
+  color: #90bdff;
+  opacity: 0.23;
+  pointer-events: none;
+}
+.hero > div {
+  position: relative;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: 0.3px;
+}
+#kind {
+  color: #c5d7ff;
+  font-size: 12px;
+  background: #ffffff15;
+  border: 1px solid #c7d5ff52;
+  border-radius: 7px;
+  padding: 2px 9px;
+}
+#numbers {
+  font-size: 13px;
+  gap: 7px;
+  color: #d3e1fe;
+}
+#numbers b {
+  color: white;
+  font: 600 18px Consolas;
+  letter-spacing: -0.6px;
+  margin-left: 12px;
+}
+.searchbox {
+  background: white;
+  border-radius: 11px;
+  height: 62px;
+  margin: 17px 0 12px;
+  color: var(--night);
+  padding: 0 12px 0 19px;
+  gap: 14px;
+}
+.searchbox:focus-within {
+  box-shadow: 0 0 0 3px #97c2ff8c;
+}
+.searchbox label {
+  display: grid;
+  place-items: center;
+  color: #677394;
+}
+#query {
+  font-size: 19px;
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  font-weight: 550;
+}
+kbd {
+  font-size: 12px;
+  color: #55637d;
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+.mode {
+  background: #f0f3f9;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+}
+.mode button {
+  font-size: 13px;
+  padding: 5px 13px;
+  color: #606d86;
+  border-radius: 6px;
+}
+.mode [aria-pressed='true'] {
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 1px 3px #17233d1c;
+}
+.suggest {
+  font-size: 13px;
+  color: #bfccf0;
+  gap: 8px;
+}
+.suggest button,
+#reset {
+  color: #f3f6ff;
+  font-size: 13px;
+  font-weight: 400;
+  background: #ffffff12;
+  margin-right: 6px;
+  padding: 5px 12px;
+  border-radius: 7px;
+}
+.suggest button:hover,
+#reset:hover,
+#split:hover {
+  background: #ffffff2a;
+}
+.suggest select {
+  color: white;
+  outline-color: white;
+  padding: 5px 9px;
+  background: #ffffff15;
+}
+.suggest option {
+  color: var(--night);
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(390px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.results,
+.inspector {
+  min-width: 0;
+  border-radius: 15px;
+  background: white;
+  border: 1px solid var(--edge);
+  box-shadow: 0 5px 12px #1d356003;
+}
+.results > .row {
+  padding: 18px 24px 0;
+}
+h2 {
+  font-size: 19px;
+}
+h3 {
+  font-size: 16px;
+}
+#count {
+  color: var(--ink);
+  background: #eef1ff;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font: 700 15px Consolas;
+  margin-left: 3px;
+}
+#perf,
+.meta,
+.caption small,
+footer,
+#terms > span,
+.source > small {
+  color: var(--sub);
+  font-size: 12px;
+}
+#terms {
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 13px 24px 17px;
+}
+#terms:empty {
+  padding: 0;
+  height: 16px;
+}
+.term {
+  gap: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--ink), white 91%);
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.term:hover {
+  border-color: currentColor;
+}
+.term i,
+.factor i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  display: inline-block;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.term b {
+  font: 600 13px Consolas;
+}
+#terms > span {
+  margin-left: 3px;
+}
+.item {
+  padding: 16px 24px 18px;
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #e8ecf4;
+  border-radius: 0;
+  font-weight: 400;
+}
+.item:hover {
+  background: #f8f9fe;
+}
+.item[aria-current='true'] {
+  background: #f1f4ff;
+  box-shadow: inset 4px 0 var(--ink);
+}
+.meta {
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.meta small {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.meta code {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.up,
+.down {
+  font: 600 13px Consolas;
+  color: #097a57;
+}
+.down {
+  color: #a44b2b;
+}
+.item strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 2px 0 5px;
+}
+.snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  color: #53607a;
+  line-height: 1.72;
+}
+mark {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink), white 88%);
+  border-radius: 3px;
+}
+#pagination {
+  justify-content: center;
+  gap: 25px;
+  padding: 10px;
+  color: var(--sub);
+  border-top: 1px solid var(--edge);
+}
+#pagination:empty {
+  display: none;
+}
+.inspector {
+  position: sticky;
+  top: 12px;
+  overflow: auto;
+  max-height: calc(100vh - 24px);
+  scroll-margin-top: 12px;
+}
+.tabs {
+  border-bottom: 1px solid var(--edge);
+  padding: 0 21px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+}
+.tabs button {
+  padding: 18px 6px;
+  color: #657089;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.tabs [aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+#explain {
+  padding: 0 24px;
+}
+.scorehead {
+  padding: 24px 0 19px;
+  gap: 22px;
+}
+.ring {
+  flex: none;
+  width: 119px;
+  height: 119px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ring div {
+  border-radius: 50%;
+  width: 96px;
+  height: 96px;
+  background: white;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.ring b {
+  font: 700 24px Consolas;
+  letter-spacing: -1px;
+}
+.ring small {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  color: var(--sub);
+}
+.caption {
+  min-width: 0;
+}
+.caption strong {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+  margin: 5px 0;
+}
+.caption p {
+  font-size: 13px;
+}
+.factors {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.factor {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 0.8fr 0.8fr 1fr 1.15fr;
+  text-align: right;
+  align-items: center;
+  padding: 9px 12px;
+  gap: 7px;
+  border-top: 1px solid #e8ecf4;
+  border-radius: 0;
+  font:
+    14px/1.55 Consolas,
+    monospace;
+}
+.factor > span:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.factor > span:first-child i {
+  margin-right: 8px;
+}
+.factor b {
+  color: var(--ink);
+}
+.labels {
+  background: #f4f6fb;
+  color: #60708b;
+  font-size: 12px;
+  border: 0;
+}
+details {
+  font-size: 13px;
+  padding: 14px 0 18px;
+  color: var(--sub);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details p {
+  margin: 10px 0;
+}
+.calc,
+.formula {
+  padding: 7px 10px;
+  background: var(--light);
+  color: #2d4179;
+  overflow-wrap: anywhere;
+}
+#controls {
+  border-top: 1px solid var(--edge);
+  padding: 14px 24px 20px;
+}
+#default {
+  padding: 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+#controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475572;
+  margin-top: 13px;
+}
+#controls label b {
+  font:
+    700 16px Georgia,
+    serif;
+  width: 17px;
+  color: var(--night);
+}
+#controls input {
+  accent-color: #415ad0;
+  flex: 1;
+  min-width: 0;
+  margin: 0 10px 0 6px;
+}
+output {
+  color: var(--ink);
+  font-size: 14px;
+  background: #eef1ff;
+  padding: 2px 9px;
+  border-radius: 5px;
+}
+.posthead {
+  flex-wrap: wrap;
+  padding: 20px 0 13px;
+}
+#word {
+  border: 1px solid var(--edge);
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+}
+#neighbors {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#neighbors button {
+  padding: 3px 9px;
+  font-size: 13px;
+  background: #edf1ff;
+  color: var(--ink);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#postings {
+  padding-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+#postings p {
+  font-size: 13px;
+  margin: 7px 0;
+}
+.postlist {
+  max-height: 380px;
+  overflow: auto;
+}
+.postlist button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+  padding: 11px 7px;
+}
+.postlist small {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+}
+.source {
+  padding: 23px 0;
+  overflow-wrap: anywhere;
+}
+.source h3 {
+  font-size: 19px;
+  margin: 7px 0 15px;
+}
+.source .body {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #34415e;
+  max-height: 55vh;
+  overflow: auto;
+}
+.empty {
+  padding: 43px 15px;
+  text-align: center;
+  color: var(--sub);
+}
+.empty p {
+  margin-top: 5px;
+}
+footer {
+  padding: 23px 0 36px;
+}
+dialog {
+  padding: 24px 26px;
+  border: 0;
+  border-radius: 18px;
+  width: min(520px, 92%);
+  box-shadow: 0 22px 70px #14264e31;
+  color: var(--night);
+}
+dialog::backdrop {
+  background: #141d42a1;
+}
+dialog h3 {
+  margin-top: 14px;
+}
+dialog p {
+  margin: 9px 0 16px;
+}
+#drop {
+  display: block;
+  text-align: center;
+  width: 100%;
+  padding: 26px 15px;
+  background: #f0f3ff;
+  color: #4d618e;
+  border: 1px dashed #8ea3ee;
+  margin-bottom: 23px;
+  font-size: 13px;
+}
+#drop strong {
+  display: block;
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 13px;
+  background: #f5f7fc;
+  border-radius: 8px;
+}
+#notice {
+  background: #7f2e2b;
+  color: white;
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 14px 20px;
+  border-radius: 10px;
+  width: min(92%, 470px);
+  overflow-wrap: anywhere;
+}
+.mobile {
+  display: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 1000px) {
+  .desk {
+    gap: 14px;
+  }
+  #explain {
+    padding: 0 16px;
+  }
+  .ring {
+    width: 99px;
+    height: 99px;
+  }
+  .ring div {
+    width: 81px;
+    height: 81px;
+  }
+  .ring b {
+    font-size: 21px;
+  }
+  .tabs {
+    padding: 0 12px;
+    gap: 10px;
+  }
+  .item {
+    padding: 13px 17px;
+  }
+  .results > .row {
+    padding: 16px 17px 0;
+  }
+  #terms {
+    padding: 12px 17px;
+  }
+  #terms > span {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .results,
+  .inspector {
+    width: 100%;
+    position: static;
+    max-height: none;
+  }
+  .mobile {
+    display: block;
+  }
+  .tagline {
+    display: none;
+  }
+  .heading,
+  .suggest {
+    flex-wrap: wrap;
+  }
+  #numbers {
+    width: 100%;
+  }
+  #numbers b:first-child {
+    margin-left: 0;
+  }
+  .hero {
+    padding: 18px 20px 15px;
+    margin: 17px 0;
+  }
+  kbd {
+    display: none;
+  }
+  .tabs {
+    gap: 9px;
+  }
+}
+@media (max-width: 580px) {
+  .bar {
+    height: 63px;
+    gap: 3px;
+  }
+  .logo {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .logo svg {
+    width: 28px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .primary {
+    gap: 0;
+  }
+  .primary svg {
+    display: none;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  .heading {
+    gap: 6px;
+  }
+  .hero {
+    padding: 15px 13px;
+  }
+  #numbers {
+    font-size: 11px;
+    gap: 6px;
+  }
+  #numbers b {
+    font-size: 15px;
+    margin-left: 5px;
+  }
+  #waves {
+    display: none;
+  }
+  .searchbox {
+    height: 50px;
+    gap: 6px;
+    padding: 0 6px 0 9px;
+    margin: 14px 0 6px;
+  }
+  .searchbox svg {
+    width: 18px;
+  }
+  .mode {
+    padding: 3px;
+    gap: 1px;
+  }
+  #query {
+    font-size: 15px;
+  }
+  .mode button {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  .suggest {
+    gap: 4px;
+  }
+  .suggest > span,
+  .suggest > label {
+    display: none;
+  }
+  .suggest button {
+    padding: 5px 6px;
+    margin-right: 3px;
+    font-size: 12px;
+  }
+  #split {
+    font-size: 12px;
+    padding: 5px 4px;
+  }
+  .item strong {
+    font-size: 16px;
+  }
+  .meta {
+    gap: 4px;
+  }
+  .tabs button {
+    font-size: 13px;
+    padding: 14px 2px;
+  }
+  .ring {
+    width: 88px;
+    height: 88px;
+  }
+  .ring div {
+    width: 72px;
+    height: 72px;
+  }
+  .ring b {
+    font-size: 18px;
+  }
+  .scorehead {
+    gap: 13px;
+  }
+  .caption strong {
+    font-size: 15px;
+  }
+  .factor {
+    padding: 8px 7px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .labels {
+    font-size: 11px;
+  }
+  #controls {
+    padding: 12px 16px 17px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 360px) {
+  .logo {
+    font-size: 15px;
+  }
+  .logo svg {
+    width: 23px;
+  }
+  .bar button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .tabs {
+    gap: 5px;
+  }
+  .tagline {
+    display: none;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <strong class="logo"
+          ><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#334cce" />
+            <g fill="none" stroke="white" stroke-width="2.4">
+              <path d="M10 11h19M10 18h6M10 25h6" stroke-linecap="round" />
+              <circle cx="24" cy="22" r="5.7" />
+              <path d="m28 26 5 5" stroke-linecap="round" />
+            </g>
+          </svg>
+          LexiScope</strong
+        ><span class="tagline">本地全文检索</span>
+        <div class="push"></div>
+        <button id="help">使用说明</button>
+        <button id="report" title="导出查询、参数、标题与评分，不含正文">导出报告</button
+        ><button id="upload" class="primary">
+          <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M10 13V2m-5 5 5-5 5 5M3 12v5h14v-5"
+              stroke="currentColor"
+              stroke-width="1.7"
+              fill="none"
+              stroke-linejoin="round"
+            /></svg
+          >导入文档
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <svg id="waves" viewBox="0 0 500 180" aria-hidden="true"></svg>
+        <div class="heading">
+          <h1 id="name"></h1>
+          <span id="kind"></span><button id="reset">恢复示例</button>
+          <div class="push"></div>
+          <div id="numbers"></div>
+        </div>
+        <div class="searchbox">
+          <label for="query" aria-label="搜索全文"
+            ><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="2" fill="none" />
+              <path
+                d="m15.6 15.6 5 5"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              /></svg
+          ></label>
+          <input
+            type="search"
+            id="query"
+            placeholder="输入想找的词语…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="全文搜索"
+            maxlength="256"
+          />
+          <kbd>Ctrl K</kbd>
+          <div class="mode">
+            <button id="any" aria-pressed="true">任一词</button
+            ><button id="all" aria-pressed="false">全部词</button>
+          </div>
+        </div>
+        <div class="suggest">
+          <span>试试</span>
+          <div id="examples"></div>
+          <div class="push"></div>
+          <label for="split">中文分词</label
+          ><select id="split">
+            <option value="words">词语</option>
+            <option value="chars">单字</option>
+          </select>
+        </div>
+      </section>
+      <div class="desk">
+        <section class="results">
+          <div class="row">
+            <h2>检索结果 <b id="count"></b></h2>
+            <div class="push"></div>
+            <small id="perf"></small>
+          </div>
+          <div id="terms"></div>
+          <div role="status" id="state" class="sr"></div>
+          <div id="list"></div>
+          <div id="pagination"></div>
+        </section>
+        <section class="inspector" id="inspector">
+          <div class="tabs">
+            <button data-tab="score" aria-pressed="true">评分解释</button
+            ><button data-tab="posting">倒排索引</button><button data-tab="source">文档原文</button>
+            <div class="push"></div>
+            <button class="mobile" id="back">↑ 结果</button>
+          </div>
+          <div id="explain"></div>
+          <div id="controls">
+            <div class="row">
+              <h3>调整 BM25</h3>
+              <div class="push"></div>
+              <button id="default">重置参数</button>
+            </div>
+            <label for="k1"
+              ><b>k₁</b> 词频饱和
+              <input type="range" id="k1" min="0" max="3" step=".05" value="1.2" /><output
+                id="kVal"
+              ></output
+            ></label>
+            <label for="b"
+              ><b>b</b> 长度校正
+              <input type="range" id="b" min="0" max="1" step=".05" value=".75" /><output
+                id="bVal"
+              ></output
+            ></label>
+          </div>
+        </section>
+      </div>
+      <footer>
+        文档仅保留在当前页面的内存中，刷新后清空。
+        <div class="push"></div>
+        LEXISCOPE　/　0.1.0
+      </footer>
+    </main>
+    <dialog id="sheet">
+      <div class="row">
+        <h2>导入本地文集</h2>
+        <div class="push"></div>
+        <button class="close" aria-label="关闭">✕</button>
+      </div>
+      <p>
+        导入成功后会替换本页文集。原文件不会改动。每个 TXT 或 Markdown 文件算作一篇，文件名作为标题。
+      </p>
+      <input type="file" multiple accept=".txt,.md,.markdown,.json" id="file" hidden />
+      <button id="drop">
+        <strong>点此选择文件，或拖放到这里</strong>UTF-8 · TXT / Markdown / JSON · 最多 500 篇，合计 2 MB
+      </button>
+      <p>JSON 支持文档数组。每篇包含标题与正文两个字符串。</p>
+      <pre>[{"title":"录音计划","text":"明天清晨去海岸。"}]</pre>
+      <button id="template">下载示例 JSON</button>
+    </dialog>
+    <dialog id="guide">
+      <div class="row">
+        <h2>如何看懂检索结果</h2>
+        <div class="push"></div>
+        <button class="close" aria-label="关闭">✕</button>
+      </div>
+      <h3>先找词</h3>
+      <p>
+        输入后自动检索。词语模式用浏览器内置分词器，未命中时可试试单字模式。任一词取并集，全部词取交集。查询中的重复词只计一次。清空搜索框可浏览整本文集。
+      </p>
+      <h3>再看证据</h3>
+      <p>
+        点击彩色词片查看倒排索引。点选结果可以查看原文与评分。标题和正文一起分词，不额外提升标题权重。词频
+        TF 是当前文档出现次数，DF 是含有这个词的文档总篇数。IDF 越高，词越少见。
+      </p>
+      <h3>试试重新排序</h3>
+      <p>
+        k₁ 越大，增加词频对得分的影响通常越明显。b
+        越大，长度校正越强。所有词的分数相加得到总分。调参后的小箭头代表与默认参数相比的排名变化。
+      </p>
+      <div class="formula">
+        IDF = ln(1 + (N − DF + 0.5) / (DF + 0.5))<br />权重 = TF × (k₁ + 1) / (TF + k₁ × (1 − b + b ×
+        文长 / 平均文长))<br />单词得分 = IDF × 权重
+      </div>
+      <p>
+        BM25
+        只比较当前查询内的相关性。词语匹配不包含同义词扩展。导出的报告含查询、标题和评分，分享前请检查内容。
+      </p>
+    </dialog>
+    <dialog id="loader">
+      <div class="row">
+        <h2>正在建立索引…</h2>
+        <div class="push"></div>
+        <button id="cancel">取消</button>
+      </div>
+    </dialog>
+    <div id="notice" role="alert" hidden></div>
+    <script>"use strict";(()=>{var y={k1:1.2,b:.75,all:!1},g={bytes:2e6,docs:500,title:180,body:1e5,tokens:18e4,terms:32,query:256},nt=typeof Intl.Segmenter=="function"?new Intl.Segmenter("zh-CN",{granularity:"word"}):void 0,K=t=>t.normalize("NFKC").toLowerCase();function rt(t,r="words"){let e=[];function n(s,o){let l=K(s);/[\p{L}\p{N}]/u.test(l)&&e.push({term:l,start:o,end:o+s.length})}if(r==="chars"){for(let s of t.matchAll(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}\p{M}_])+/gu))n(s[0],s.index);return e}if(!nt)throw Error("当前浏览器不支持词语分词，请切换为汉字模式。");for(let s=0;s<t.length;){let o=Math.min(t.length,s+4096);if(o<t.length){let l=t.lastIndexOf(`
+`,o-1);l>=s+2048&&(o=l+1),/[\uD800-\uDBFF]/.test(t[o-1])&&o--}for(let l of nt.segment(t.slice(s,o)))l.isWordLike&&n(l.segment,s+l.index);s=o}return e}function B(t){if(!Array.isArray(t)||!t.length||t.length>g.docs)throw Error("文集需要包含 1 到 500 篇文档。");let r=0;return t.map((e,n)=>{if(typeof e?.title!="string"||!e.title.trim()||typeof e?.text!="string"||!e.text.trim())throw Error(`第 ${n+1} 篇缺少非空 title 或 text。`);if(e.title.length>g.title||e.text.length>g.body||/[\u0000]/.test(e.text+e.title))throw Error(`第 ${n+1} 篇超长或包含空字节。标题最多 180，正文最多 100,000 个 UTF-16 单元。`);if(r+=e.title.length+e.text.length,r>g.bytes)throw Error("文集过大，请分批导入。");return{title:e.title.trim(),text:e.text}})}function V(t,r="words"){let e=new Map,n=0,s=B(t).map((o,l)=>{let c=rt(o.title+`
+`+o.text,r);if(n+=c.length,n>g.tokens)throw Error("词元总数超过 180,000，请缩小文集。");for(let p=0;p<c.length;p++){let h=c[p].term,a=e.get(h);a||(a=[],e.set(h,a));let b=a.at(-1);b?.id!==l&&(b={id:l,positions:[]},a.push(b)),b.positions.push(p)}return{...o,tokens:c}});if(!n)throw Error("未发现可检索文字。");return{docs:s,dictionary:e,count:n,average:n/s.length,mode:r}}function pt(t,r,e,n,s,o,l){let{k1:c,b:p}=l,h=Math.log1p((n-e+.5)/(e+.5)),a=r===0?0:r*(c+1)/(r+c*(1-p+p*s/o));return{term:t,tf:r,df:e,idf:h,weight:a,score:h*a}}function P(t,r,e=y){if(r.length>g.query)throw Error("查询过长。");if(![e.k1,e.b].every(Number.isFinite)||e.k1<0||e.k1>3||e.b<0||e.b>1)throw Error("参数超出范围。");let n=[...new Set(rt(r,t.mode).map(c=>c.term))];if(n.length>g.terms)throw Error("请将查询缩短到 32 个不同词以内。");if(!n.length){if(r.trim())throw Error("请输入汉字、字母或数字。");return{terms:n,hits:t.docs.map((c,p)=>({id:p,score:0,factors:[],matched:0})),visited:0}}let s=new Map,o=0;for(let c of n){let p=t.dictionary.get(c)??[];o+=p.length;for(let h of p){let a=s.get(h.id);a||(a=new Map,s.set(h.id,a)),a.set(c,h.positions.length)}}let l=[];for(let[c,p]of s){if(e.all&&p.size!==n.length)continue;let h=n.map(a=>pt(a,p.get(a)??0,t.dictionary.get(a)?.length??0,t.docs.length,t.docs[c].tokens.length,t.average,e));l.push({id:c,matched:p.size,factors:h,score:h.reduce((a,b)=>a+b.score,0)})}return l.sort((c,p)=>p.score-c.score||c.id-p.id),{terms:n,hits:l,visited:o}}async function ot(t){if(!t.length||t.length>g.docs||t.reduce((e,n)=>e+n.size,0)>g.bytes)throw Error("最多导入 500 个文件，合计不超过 2 MB。");let r=[];for(let e of t){if(!/\.(md|txt|markdown|json)$/i.test(e.name))throw Error("只支持 UTF-8 编码的 TXT、Markdown 和 JSON。");let n;try{n=new TextDecoder("utf-8",{fatal:!0}).decode(await e.arrayBuffer())}catch{throw Error("无法读取 "+e.name+"，请检查 UTF-8 编码。")}if(/\.json$/i.test(e.name)){let s;try{s=JSON.parse(n)}catch{throw Error(e.name+" 的 JSON 语法无效。")}r.push(...B(s))}else r.push({title:e.name.replace(/\.[^.]*$/,"")||e.name,text:n});if(r.length>g.docs)throw Error("一次最多导入 500 篇文档。")}return B(r)}var ut=[["退潮以后，海岸有几种声音？","我们在海岸布下三支麦克风，按潮汐记录声音。退潮时，石缝里的气泡声变得清楚。另一支麦克风收到了渔船归港的声音。下周将根据潮汐调整采样时间，补录清晨的海岸。"],["潮汐与石滩的节拍","清晨六点半，风从海岸另一边吹来。潮汐改变了水线，也改变了碎石相互碰撞的节奏。把三天的声音排在一起，可以听到它们有时成串，有时沉默。"],["凌晨的海岸电台","值班人把今晚的潮汐表读了两遍。旧收音机播出平静的声音，窗外正有两艘小船靠岸。节目最后是一段海岸的录音。"],["把潮汐画进日历","一组学生做了本潮汐日历。每一页有两条曲线，分别描绘港池与外湾。记录同一天的潮汐，能帮助他们选择下一次出发的时间。"],["灯塔夜航日志","夜航开始前，灯塔管理员检查了镜片上的雾气。甲板上的人核对潮汐表，看到第一束光时手表刚过九点。起雾后，灯塔只留下一个模糊的光点。"],["夜航的声音","码头的夜航班次结束后，木栈桥还在轻轻摆动。我们收集缆绳摩擦的声音和灯塔下石阶积水滴落的声音，留作声音地图的开场。"],["一张会唱歌的地图","孩子们沿海岸散步，把听到的声音写在纸上。芦苇的声音像翻书，雨棚的声音像一面小鼓。他们给每个声音画了不同形状的标记。"],["多雾天气的灯塔值守","从高处向下看，海岸像一条若隐若现的弧线。灯塔外墙刚刷过白漆，楼梯间还有一点松节油的味道。"],["潮汐站的四只钟","壁钟显示当地时间，电子钟记录仪器时钟。潮汐站还有一只停摆的旧钟，和一条刻在木板上的潮位刻度。"],["修复老码头的木凳","志愿者从旧货市场找到了同样厚度的木板。长凳重新固定好后，等待渡船的乘客终于有地方休息。"],["夏季鸟类观察笔记","盐沼里留下一串很深的脚印。我们按潮汐日历安排观察时间。小组沿海岸向北，来到背风的芦苇荡。刚举起望远镜，一只戴灰帽子的鸟飞向了远处的屋顶。"],["港池里的水下录音","潜水麦克风放入水下三米，传回细小的敲击声。我们分不清声音来自码头支架，还是来自船底。春季潮汐变化大，第二次录音改在防波堤内侧。"],["Field Notes · 雾夜航标","A night walk to the lighthouse. The field recorder picked up a ferry bell, two voices and a short burst of wind. 次日核对时间，录音与夜航日志的记录一致。"],["Harbor at night","At night the ferry terminal is almost silent. A field recorder captures the rustle of paper tickets and a dock gate rolling shut. Each night leaves a different trace."],["Coastal field kit","Keep the field cards dry. Write the tide, the time and the location on each card. Every field recorder has its own label and a small waterproof pouch."],["The last ferry","We stayed on deck for the night crossing. A lighthouse flashed behind the ferry, briefly revealing the birds circling above it."],["录音手册 · Field recording","录制海岸环境时，先记录日期、潮汐和天气。每次更换麦克风，重新校对设备编号。Field recording checklist: windscreen, spare cells, headphones and a pencil."],["海边的纸张工作坊","我们用捡来的落叶压制封面，把旅途中收集的票根编成一本手册。蓝色纸张来自一家不再营业的海报印刷厂。"]],O=ut.map(([t,r])=>({title:t,text:r})),J=["潮汐 海岸 声音","夜航 灯塔","night field"];var i=t=>document.getElementById(t),f=t=>t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;"),q=t=>"D"+String(t+1).padStart(3,"0"),S=t=>t.toFixed(3),w=t=>t.toLocaleString("en-US"),N=["#405ad8","#068577","#c16425","#a04aa8","#9a6a14","#347885"],G=t=>"--ink:"+N[t%N.length],j=i("query"),U=i("k1"),R=i("b"),z=i("split"),lt=i("sheet"),W=i("loader"),d=V(O,typeof Intl.Segmenter=="function"?"words":"chars"),M=!0,m={...y},u,v=-1,k="score",$="",x=0,X=new Map,it=0,T="",at=0,H,E=0,I="",F=6;function Q(t){i("notice").textContent=t,i("notice").hidden=!1,clearTimeout(it),it=window.setTimeout(()=>i("notice").hidden=!0,5600)}function ct(t,r){let e=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"})),n=document.createElement("a");n.href=e,n.download=t,n.click(),window.setTimeout(()=>URL.revokeObjectURL(e),3e3)}function _(t,r){let e=t.title+`
+`+t.text,n=t.title.length+1,s=new Set(u.terms),o=t.tokens.filter(a=>s.has(a.term)),l=r==="title"?0:n,c=r==="title"?t.title.length:e.length;if(r==="snippet"){let a=o.find(b=>b.start>=n)?.start??n;l=Math.max(n,a-28),c=Math.min(e.length,l+115),/[\uDC00-\uDFFF]/.test(e[l])&&l--,/[\uD800-\uDBFF]/.test(e[c-1])&&c++}let p=l,h=r==="snippet"&&l>n?"…":"";for(let a of o){if(a.start>=c)break;if(a.end<=l)continue;let b=u.terms.indexOf(a.term);h+=f(e.slice(p,Math.max(a.start,p)))+`<mark style="${G(b)}">${f(e.slice(Math.max(a.start,p),Math.min(c,a.end)))}</mark>`,p=Math.min(a.end,c)}return h+f(e.slice(p,c))+(r==="snippet"&&c!==e.length?"…":"")}function mt(t,r){let e=d.docs[t.id],n=(X.get(t.id)??r)-r;return`<button class="item" data-id="${t.id}" aria-current="${v===t.id}">
+ <span class="meta"><small>${q(t.id)}</small> · ${w(e.tokens.length)} 词元 ${u.terms.length?" · 命中 "+t.matched+" / "+u.terms.length+" 词":""}
+ <span class="push"></span>${n?'<em class="'+(n>0?"up":"down")+'">'+(n>0?"↑":"↓")+Math.abs(n)+"</em>":""}
+ <code>${u.terms.length?S(t.score):""}</code></span>
+ <strong>${_(e,"title")}</strong><span class="snippet">${_(e,"snippet")}</span></button>`}function Y(){let{terms:t,hits:r}=u;i("count").textContent=String(r.length),i("state").textContent=T||"当前匹配 "+r.length+" 篇文档。",i("perf").textContent=T?"查询无效":t.length?"BM25　↓　"+at.toFixed(2)+" ms":"按文档顺序",i("terms").innerHTML=t.map((s,o)=>`<button class="term" data-word="${o}" style="${G(o)}" title="查看包含该词的文档"><i></i>${f(s)} <b>${d.dictionary.get(s)?.length??0}</b></button>`).join("")+(t.length?"<span>点击词语查看索引</span>":""),i("terms").querySelectorAll("button").forEach((s,o)=>s.onclick=()=>Z(t[o]));let e=x*F;i("list").innerHTML=r.length?r.slice(e,e+F).map((s,o)=>mt(s,o+e)).join(""):`<div class="empty"><h3>${f(T||"没有匹配的文档")}</h3><p>${m.all?"可切换到「任一词」，或":""}试试减少查询词，换成单字分词。</p></div>`,i("list").querySelectorAll("button").forEach(s=>s.onclick=()=>{v=Number(s.dataset.id),i("list").querySelectorAll("button").forEach(o=>o.setAttribute("aria-current",String(o===s))),k!=="source"&&(k="score"),C(),dt()});let n=Math.ceil(r.length/F);if(i("pagination").innerHTML=n>1?`<button id="prev" ${x?"":"disabled"}>← 上一页</button>${x+1} / ${n}<button id="next" ${x+1===n?"disabled":""}>下一页 →</button>`:"",n>1)for(let[s,o]of["prev","next"].entries())i(o).onclick=()=>{x+=2*s-1,v=r[x*F].id,Y(),C(),i("count").scrollIntoView({block:"center"})}}function dt(){innerWidth<=840&&i("inspector").scrollIntoView({block:"start"})}function Z(t){$=t,k="posting",C(),dt()}function ht(t,r){let e=t.factors;if(!e.length)return'<div class="empty">输入查询词后可查看评分。</div>';let n=0;return`<div class="scorehead"><div class="ring" style="background:conic-gradient(${e.map((o,l)=>{let c=n;return n+=o.score/t.score*100,N[l%N.length]+" "+c+"% "+n+"%"}).join(",")})"><div><b>${S(t.score)}</b><small>BM25</small></div></div>
+ <div class="caption"><small>${q(t.id)}　·　排名 ${u.hits.indexOf(t)+1} / ${u.hits.length}</small>
+ <strong>${f(r.title)}</strong><p>文长 ${w(r.tokens.length)} · 平均 ${d.average.toFixed(1)}</p></div></div>
+ <div class="factors"><div class="factor labels"><span>查询词</span><span>TF</span><span>DF</span><span>IDF</span><span>得分</span></div>
+ ${e.map((o,l)=>`<button class="factor" style="${G(l)}" title="查看 ${f(o.term)} 的倒排记录"><span><i></i>${f(o.term)}</span><span>${o.tf}</span><span>${o.df}</span><span>${S(o.idf)}</span><b>${S(o.score)}</b></button>`).join("")}</div>
+ <details><summary>查看逐词计算过程</summary>
+ <p>读取了 ${w(u.visited)} 条倒排记录，词频 TF 按文档长度调整后乘以 IDF。各项相加就是总分。显示值已四舍五入。</p>
+ ${e.map(o=>`<div class="calc">${f(o.term)}　${S(o.idf)} × ${S(o.weight)} = ${S(o.score)}</div>`).join("")}
+ </details>`}function C(){document.querySelectorAll("[data-tab]").forEach(n=>n.setAttribute("aria-pressed",String(n.dataset.tab===k))),i("controls").hidden=k!=="score";let t=i("explain"),r=u.hits.find(n=>n.id===v),e=d.docs[v];if(k==="posting"){t.innerHTML='<div class="posthead"><label for="word">词典检索</label><input type="search" id="word" placeholder="输入完整词元…" maxlength="256"><div id="neighbors"></div></div><div id="postings"></div>';let n=i("word");n.value=$,n.oninput=()=>{$=K(n.value.trim()),st()},st()}else e?k==="source"?t.innerHTML=`<div class="source"><small>${q(v)}　·　${w(e.tokens.length)} 词元</small><h3>${_(e,"title")}</h3><div class="body">${_(e,"body")}</div></div>`:r?(t.innerHTML=ht(r,e),t.querySelectorAll("button.factor").forEach((n,s)=>n.addEventListener("click",()=>Z(u.terms[s])))):t.innerHTML='<div class="empty">所选文档不在当前结果中。点选一条检索结果查看评分。</div>':t.innerHTML='<div class="empty">选中一篇文档查看详情。</div>'}function st(){let t=[];for(let n of d.dictionary.keys())if(n!==$&&n.startsWith($)&&n.length<=256&&t.push(n),t.length===5)break;i("neighbors").innerHTML=t.map(n=>"<button>"+f(n)+"</button>").join(""),i("neighbors").querySelectorAll("button").forEach((n,s)=>n.onclick=()=>Z(t[s]));let r=d.dictionary.get($)??[],e=r.reduce((n,s)=>n+s.positions.length,0);i("postings").innerHTML=`<h3>${f($)||"请选择一个词元"}</h3><p>${r.length} 篇文档 · ${w(e)} 次出现　/　下方列出词元序号</p>
+ <div class="postlist">${r.map(n=>{let s=n.positions.slice(0,8).map(o=>o+1).join(", ")+(n.positions.length>8?"…":"");return`<button><span>${q(n.id)}　${f(d.docs[n.id].title)}</span><small>TF ${n.positions.length}　[${s}]</small></button>`}).join("")}</div>`,i("postings").querySelectorAll("button").forEach((n,s)=>n.onclick=()=>{v=r[s].id;let o=u.hits.findIndex(l=>l.id===v);o>=0&&(x=Math.floor(o/F)),k="source",Y(),C()})}function L(t=!0){I=j.value,T="";let r=performance.now();try{u=P(d,I,m)}catch(e){T=e.message,u={hits:[],terms:[],visited:0}}if(at=performance.now()-r,X=new Map,!T&&(m.k1!==y.k1||m.b!==y.b)&&P(d,I,{...y,all:m.all}).hits.forEach((e,n)=>X.set(e.id,n)),t)v=u.hits[0]?.id??-1,x=0,$=u.terms[0]??"",k=I.trim()?"score":"source";else{let e=u.hits.findIndex(n=>n.id===v);e>=0&&(x=Math.floor(e/F))}i("report").toggleAttribute("disabled",!!T),i("any").setAttribute("aria-pressed",String(!m.all)),i("all").setAttribute("aria-pressed",String(m.all)),i("kVal").textContent=m.k1.toFixed(2),i("bVal").textContent=m.b.toFixed(2),Y(),C()}function tt(t){i("name").textContent=M?"海岸观测手记":"我的本地文集",i("kind").textContent=M?"示例文集":"自定义",i("reset").hidden=M,i("numbers").innerHTML=`<b>${w(d.docs.length)}</b> 篇文档 <b>${w(d.count)}</b> 词元 <b>${w(d.dictionary.size)}</b> 词典条目`,z.value=d.mode;let r=M?J:[...d.dictionary.keys()].filter(e=>e.length<=15).slice(0,3);i("examples").innerHTML=r.map(e=>"<button>"+f(e)+"</button>").join(""),i("examples").querySelectorAll("button").forEach((e,n)=>e.onclick=()=>{j.value=r[n],L()}),t&&(j.value=M?J[0]:"",m={...y},U.value=String(m.k1),R.value=String(m.b)),L()}function A(){H?.terminate(),H=void 0,W.open&&W.close(),z.value=d.mode}async function et(t,r){let e=++E;A(),lt.close(),W.showModal();try{let n=r?await ot(r):d.docs.map(({title:o,text:l})=>({title:o,text:l}));if(e!==E)return;let s=URL.createObjectURL(new Blob(['"use strict";(()=>{var c={bytes:2e6,docs:500,title:180,body:1e5,tokens:18e4,terms:32,query:256},a=typeof Intl.Segmenter=="function"?new Intl.Segmenter("zh-CN",{granularity:"word"}):void 0,f=e=>e.normalize("NFKC").toLowerCase();function d(e,s="words"){let t=[];function i(r,n){let o=f(r);/[\\p{L}\\p{N}]/u.test(o)&&t.push({term:o,start:n,end:n+r.length})}if(s==="chars"){for(let r of e.matchAll(/\\p{Script=Han}|(?:(?!\\p{Script=Han})[\\p{L}\\p{N}\\p{M}_])+/gu))i(r[0],r.index);return t}if(!a)throw Error("当前浏览器不支持词语分词，请切换为汉字模式。");for(let r=0;r<e.length;){let n=Math.min(e.length,r+4096);if(n<e.length){let o=e.lastIndexOf(`\n`,n-1);o>=r+2048&&(n=o+1),/[\\uD800-\\uDBFF]/.test(e[n-1])&&n--}for(let o of a.segment(e.slice(r,n)))o.isWordLike&&i(o.segment,r+o.index);r=n}return t}function b(e){if(!Array.isArray(e)||!e.length||e.length>c.docs)throw Error("文集需要包含 1 到 500 篇文档。");let s=0;return e.map((t,i)=>{if(typeof t?.title!="string"||!t.title.trim()||typeof t?.text!="string"||!t.text.trim())throw Error(`第 ${i+1} 篇缺少非空 title 或 text。`);if(t.title.length>c.title||t.text.length>c.body||/[\\u0000]/.test(t.text+t.title))throw Error(`第 ${i+1} 篇超长或包含空字节。标题最多 180，正文最多 100,000 个 UTF-16 单元。`);if(s+=t.title.length+t.text.length,s>c.bytes)throw Error("文集过大，请分批导入。");return{title:t.title.trim(),text:t.text}})}function h(e,s="words"){let t=new Map,i=0,r=b(e).map((n,o)=>{let g=d(n.title+`\n`+n.text,s);if(i+=g.length,i>c.tokens)throw Error("词元总数超过 180,000，请缩小文集。");for(let p=0;p<g.length;p++){let u=g[p].term,l=t.get(u);l||(l=[],t.set(u,l));let m=l.at(-1);m?.id!==o&&(m={id:o,positions:[]},l.push(m)),m.positions.push(p)}return{...n,tokens:g}});if(!i)throw Error("未发现可检索文字。");return{docs:r,dictionary:t,count:i,average:i/r.length,mode:s}}self.onmessage=({data:e})=>{try{self.postMessage({catalog:h(e.source,e.mode)})}catch(s){self.postMessage({error:s.message})}};})();\n'],{type:"text/javascript"}));try{H=new Worker(s)}finally{URL.revokeObjectURL(s)}H.onmessage=o=>{if(e===E){if(A(),o.data.error){Q(o.data.error);return}d=o.data.catalog,r&&(M=!1),tt(!!r)}},H.onerror=()=>{e===E&&(A(),Q("无法建立索引。请换用支持本地 Worker 的浏览器。"))},H.postMessage({source:n,mode:t})}catch(n){e===E&&(A(),Q(n.message))}}i("cancel").onclick=()=>{E++,A()};W.oncancel=()=>{E++,A()};z.onchange=()=>{et(z.value)};i("help").onclick=()=>i("guide").showModal();i("upload").onclick=()=>lt.showModal();document.querySelectorAll(".close").forEach(t=>t.onclick=()=>t.closest("dialog").close());var D=i("file");i("drop").onclick=()=>D.click();D.onchange=()=>{D.files?.length&&et(d.mode,[...D.files]),D.value=""};i("drop").ondragover=t=>t.preventDefault();i("drop").ondrop=t=>{t.preventDefault(),t.dataTransfer?.files.length&&et(d.mode,[...t.dataTransfer.files])};i("template").onclick=()=>ct("lexiscope-sample.json",O);i("reset").onclick=()=>{d=V(O,d.mode),M=!0,tt(!0)};i("report").onclick=()=>ct("lexiscope-report.json",{format:"lexiscope/1",query:I,mode:d.mode,settings:m,terms:u.terms,docs:d.docs.length,words:d.count,average:d.average,postingsVisited:u.visited,results:u.hits.map((t,r)=>({...t,rank:r+1,title:d.docs[t.id].title,length:d.docs[t.id].tokens.length,id:q(t.id)}))});i("any").onclick=()=>{m.all=!1,L()};i("all").onclick=()=>{m.all=!0,L()};U.oninput=R.oninput=()=>{m.k1=Number(U.value),m.b=Number(R.value),L(!1)};i("default").onclick=()=>{U.value=String(y.k1),R.value=String(y.b),m={...y,all:m.all},L(!1)};j.oninput=()=>L();document.onkeydown=t=>{document.querySelector("dialog[open]")||(t.ctrlKey||t.metaKey)&&t.key.toLowerCase()==="k"&&(t.preventDefault(),j.focus(),j.select())};document.querySelectorAll("[data-tab]").forEach(t=>t.onclick=()=>{k=t.dataset.tab,C()});i("back").onclick=()=>i("count").scrollIntoView({block:"center"});i("waves").innerHTML=Array.from({length:22},(t,r)=>`<path d="M 0 ${105+r*5} C 100 ${125+r*2} 145 ${-35+r*6} 299 ${25+r*5} S 460 ${105+r*8} 540 ${r*6}" fill="none" stroke="currentColor" stroke-width="1.2"/>`).join("");tt(!0);})();
+</script>
+  </body>
+</html>

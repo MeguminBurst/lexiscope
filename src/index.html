@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';worker-src blob:;base-uri 'none';form-action 'none'"
+    />
+    <title>LexiScope · 本地全文检索</title>
+    <!--css-->
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <strong class="logo"
+          ><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#334cce" />
+            <g fill="none" stroke="white" stroke-width="2.4">
+              <path d="M10 11h19M10 18h6M10 25h6" stroke-linecap="round" />
+              <circle cx="24" cy="22" r="5.7" />
+              <path d="m28 26 5 5" stroke-linecap="round" />
+            </g>
+          </svg>
+          LexiScope</strong
+        ><span class="tagline">本地全文检索</span>
+        <div class="push"></div>
+        <button id="help">使用说明</button>
+        <button id="report" title="导出查询、参数、标题与评分，不含正文">导出报告</button
+        ><button id="upload" class="primary">
+          <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M10 13V2m-5 5 5-5 5 5M3 12v5h14v-5"
+              stroke="currentColor"
+              stroke-width="1.7"
+              fill="none"
+              stroke-linejoin="round"
+            /></svg
+          >导入文档
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <svg id="waves" viewBox="0 0 500 180" aria-hidden="true"></svg>
+        <div class="heading">
+          <h1 id="name"></h1>
+          <span id="kind"></span><button id="reset">恢复示例</button>
+          <div class="push"></div>
+          <div id="numbers"></div>
+        </div>
+        <div class="searchbox">
+          <label for="query" aria-label="搜索全文"
+            ><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="2" fill="none" />
+              <path
+                d="m15.6 15.6 5 5"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              /></svg
+          ></label>
+          <input
+            type="search"
+            id="query"
+            placeholder="输入想找的词语…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="全文搜索"
+            maxlength="256"
+          />
+          <kbd>Ctrl K</kbd>
+          <div class="mode">
+            <button id="any" aria-pressed="true">任一词</button
+            ><button id="all" aria-pressed="false">全部词</button>
+          </div>
+        </div>
+        <div class="suggest">
+          <span>试试</span>
+          <div id="examples"></div>
+          <div class="push"></div>
+          <label for="split">中文分词</label
+          ><select id="split">
+            <option value="words">词语</option>
+            <option value="chars">单字</option>
+          </select>
+        </div>
+      </section>
+      <div class="desk">
+        <section class="results">
+          <div class="row">
+            <h2>检索结果 <b id="count"></b></h2>
+            <div class="push"></div>
+            <small id="perf"></small>
+          </div>
+          <div id="terms"></div>
+          <div role="status" id="state" class="sr"></div>
+          <div id="list"></div>
+          <div id="pagination"></div>
+        </section>
+        <section class="inspector" id="inspector">
+          <div class="tabs">
+            <button data-tab="score" aria-pressed="true">评分解释</button
+            ><button data-tab="posting">倒排索引</button><button data-tab="source">文档原文</button>
+            <div class="push"></div>
+            <button class="mobile" id="back">↑ 结果</button>
+          </div>
+          <div id="explain"></div>
+          <div id="controls">
+            <div class="row">
+              <h3>调整 BM25</h3>
+              <div class="push"></div>
+              <button id="default">重置参数</button>
+            </div>
+            <label for="k1"
+              ><b>k₁</b> 词频饱和
+              <input type="range" id="k1" min="0" max="3" step=".05" value="1.2" /><output
+                id="kVal"
+              ></output
+            ></label>
+            <label for="b"
+              ><b>b</b> 长度校正
+              <input type="range" id="b" min="0" max="1" step=".05" value=".75" /><output
+                id="bVal"
+              ></output
+            ></label>
+          </div>
+        </section>
+      </div>
+      <footer>
+        文档仅保留在当前页面的内存中，刷新后清空。
+        <div class="push"></div>
+        LEXISCOPE　/　0.1.0
+      </footer>
+    </main>
+    <dialog id="sheet">
+      <div class="row">
+        <h2>导入本地文集</h2>
+        <div class="push"></div>
+        <button class="close" aria-label="关闭">✕</button>
+      </div>
+      <p>
+        导入成功后会替换本页文集。原文件不会改动。每个 TXT 或 Markdown 文件算作一篇，文件名作为标题。
+      </p>
+      <input type="file" multiple accept=".txt,.md,.markdown,.json" id="file" hidden />
+      <button id="drop">
+        <strong>点此选择文件，或拖放到这里</strong>UTF-8 · TXT / Markdown / JSON · 最多 500 篇，合计 2 MB
+      </button>
+      <p>JSON 支持文档数组。每篇包含标题与正文两个字符串。</p>
+      <pre>[{"title":"录音计划","text":"明天清晨去海岸。"}]</pre>
+      <button id="template">下载示例 JSON</button>
+    </dialog>
+    <dialog id="guide">
+      <div class="row">
+        <h2>如何看懂检索结果</h2>
+        <div class="push"></div>
+        <button class="close" aria-label="关闭">✕</button>
+      </div>
+      <h3>先找词</h3>
+      <p>
+        输入后自动检索。词语模式用浏览器内置分词器，未命中时可试试单字模式。任一词取并集，全部词取交集。查询中的重复词只计一次。清空搜索框可浏览整本文集。
+      </p>
+      <h3>再看证据</h3>
+      <p>
+        点击彩色词片查看倒排索引。点选结果可以查看原文与评分。标题和正文一起分词，不额外提升标题权重。词频
+        TF 是当前文档出现次数，DF 是含有这个词的文档总篇数。IDF 越高，词越少见。
+      </p>
+      <h3>试试重新排序</h3>
+      <p>
+        k₁ 越大，增加词频对得分的影响通常越明显。b
+        越大，长度校正越强。所有词的分数相加得到总分。调参后的小箭头代表与默认参数相比的排名变化。
+      </p>
+      <div class="formula">
+        IDF = ln(1 + (N − DF + 0.5) / (DF + 0.5))<br />权重 = TF × (k₁ + 1) / (TF + k₁ × (1 − b + b ×
+        文长 / 平均文长))<br />单词得分 = IDF × 权重
+      </div>
+      <p>
+        BM25
+        只比较当前查询内的相关性。词语匹配不包含同义词扩展。导出的报告含查询、标题和评分，分享前请检查内容。
+      </p>
+    </dialog>
+    <dialog id="loader">
+      <div class="row">
+        <h2>正在建立索引…</h2>
+        <div class="push"></div>
+        <button id="cancel">取消</button>
+      </div>
+    </dialog>
+    <div id="notice" role="alert" hidden></div>
+    <!--app-->
+  </body>
+</html>
